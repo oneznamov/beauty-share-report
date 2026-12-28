@@ -2,6 +2,8 @@ from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill
 from openpyxl.utils import get_column_letter
 
+from .metrics import largest, shares
+
 BOLD = Font(bold=True)
 FILL = PatternFill("solid", fgColor="E8EEF4")
 
@@ -11,19 +13,20 @@ def build(rows, path):
     wb = Workbook()
     data = wb.active
     data.title = "Data"
-    data.append(["Month", "Channel", "Brand", "Sales, UAH"])
+    data.append(["Month", "Fuel", "Brand", "Registrations"])
     for r in rows:
-        data.append([r["month"], r["channel"], r["brand"], r["value"]])
+        data.append([r["month"], r["fuel"], r["brand"], r["registrations"]])
     data.auto_filter.ref = data.dimensions
     last = data.max_row
 
     months = sorted({r["month"] for r in rows})
-    brands = list(dict.fromkeys(r["brand"] for r in rows))
-    channels = list(dict.fromkeys(r["channel"] for r in rows))
-    for title, channel in [("All channels", None)] + [(c, c) for c in channels]:
+    brands = largest(shares(rows), None)
+    brands += sorted({r["brand"] for r in rows} - set(brands))  # no registrations in the last month
+    fuels = list(dict.fromkeys(r["fuel"] for r in rows))
+    for title, fuel in [("All fuels", None)] + [(c, c) for c in fuels]:
         ws = wb.create_sheet(title)
         ws.append(["Brand", *months, "Change, pp"])
-        extra = f',Data!$B$2:$B${last},"{channel}"' if channel else ""
+        extra = f',Data!$B$2:$B${last},"{fuel}"' if fuel else ""
         value = f"Data!$D$2:$D${last}"
         month = f"Data!$A$2:$A${last}"
         end = get_column_letter(len(months) + 1)

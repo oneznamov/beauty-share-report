@@ -2,12 +2,12 @@ import argparse
 from pathlib import Path
 
 from . import excel, slide
-from .generate import DATA
 from .metrics import headline, read_sales
+from .prepare import DATA
 
 parser = argparse.ArgumentParser(description="Market share report: Excel and a slide")
 parser.add_argument("--input", type=Path, default=DATA)
-parser.add_argument("--brand", default="Lelia")
+parser.add_argument("--brand", default="TOYOTA")
 parser.add_argument("--out", type=Path, default=Path("examples"))
 args = parser.parse_args()
 

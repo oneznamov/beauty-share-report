@@ -8,34 +8,34 @@ def read_sales(path):
     rows, seen = [], set()
     with open(path, newline="", encoding="utf-8-sig") as f:
         reader = csv.DictReader(f)
-        missing = {"month", "channel", "brand", "value"} - set(reader.fieldnames or [])
+        missing = {"month", "fuel", "brand", "registrations"} - set(reader.fieldnames or [])
         if missing:
             raise ValueError(f"Missing columns: {', '.join(sorted(missing))}")
         for n, r in enumerate(reader, 2):
-            key = (r["month"], r["channel"], r["brand"])
+            key = (r["month"], r["fuel"], r["brand"])
             if key in seen:
                 raise ValueError(f"Row {n}: duplicate {key}")
             seen.add(key)
             if not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", r["month"]):
                 raise ValueError(f"Row {n}: month must be YYYY-MM, got {r['month']!r}")
             try:
-                value = float(r["value"])
+                value = float(r["registrations"])
             except ValueError:
-                raise ValueError(f"Row {n}: value is not a number: {r['value']!r}") from None
+                raise ValueError(f"Row {n}: registrations is not a number: {r['registrations']!r}") from None
             if not 0 <= value < float("inf"):
-                raise ValueError(f"Row {n}: value must be zero or more")
-            rows.append({**r, "value": value})
+                raise ValueError(f"Row {n}: registrations must be zero or more")
+            rows.append({**r, "registrations": value})
     if not rows:
         raise ValueError("No sales rows")
     return rows
 
 
-def shares(rows, channel=None):
+def shares(rows, fuel=None):
     """{month: {brand: share}}"""
     sums = defaultdict(lambda: defaultdict(float))
     for r in rows:
-        if channel in (None, r["channel"]):
-            sums[r["month"]][r["brand"]] += r["value"]
+        if fuel in (None, r["fuel"]):
+            sums[r["month"]][r["brand"]] += r["registrations"]
     result = {}
     for month in sorted(sums):
         total = sum(sums[month].values())
@@ -58,3 +58,9 @@ def headline(rows, brand):
     else:
         move = f"{'up' if delta > 0 else 'down'} {abs(delta):.1f} pp"
     return f"{brand}: {share:.1f}% share, {move} over the period"
+
+
+def largest(by_month, count):
+    """Brands with the biggest share in the last month."""
+    last = by_month[list(by_month)[-1]]
+    return sorted(last, key=lambda b: (-last[b], b))[:count]

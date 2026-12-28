@@ -3,11 +3,11 @@ from openpyxl import load_workbook
 from pptx import Presentation
 
 from report import excel, slide
-from report.metrics import change_pp, headline, read_sales, shares
+from report.metrics import change_pp, headline, largest, read_sales, shares
 
 
-def r(month, channel, brand, value):
-    return dict(month=month, channel=channel, brand=brand, value=value)
+def r(month, fuel, brand, value):
+    return dict(month=month, fuel=fuel, brand=brand, registrations=value)
 
 
 ROWS = [r("2026-01", "A", "X", 20), r("2026-01", "A", "Y", 80),
@@ -30,24 +30,34 @@ def test_headline_direction():
                                   "2026-01,A,X,abc\n", "2026-01,A,X,nan\n", ""])
 def test_bad_input_is_refused(tmp_path, body):
     path = tmp_path / "s.csv"
-    path.write_text("month,channel,brand,value\n" + body, encoding="utf-8")
+    path.write_text("month,fuel,brand,registrations\n" + body, encoding="utf-8")
     with pytest.raises(ValueError):
         read_sales(path)
 
 
 def test_missing_column_is_named(tmp_path):
     path = tmp_path / "s.csv"
-    path.write_text("month,brand,value\n2026-01,X,1\n", encoding="utf-8")
-    with pytest.raises(ValueError, match="channel"):
+    path.write_text("month,brand,registrations\n2026-01,X,1\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="fuel"):
         read_sales(path)
 
 
 def test_files_open(tmp_path):
     excel.build(ROWS, tmp_path / "s.xlsx")
     wb = load_workbook(tmp_path / "s.xlsx")
-    assert wb.sheetnames == ["Data", "All channels", "A", "B"]
+    assert wb.sheetnames == ["Data", "All fuels", "A", "B"]
     assert wb["A"]["B2"].value.startswith("=IFERROR(SUMIFS(")
     slide.build(ROWS, "X", tmp_path / "s.pptx")
     shapes = Presentation(tmp_path / "s.pptx").slides[0].shapes
     assert sum(s.has_chart for s in shapes) == 1
     assert next(s for s in shapes if s.has_table).table.cell(1, 1).text == "50.0%"
+
+
+def test_largest_uses_the_last_month():
+    assert largest(shares(ROWS), 1) == ["Y"]
+
+
+def test_brand_missing_from_last_month_stays_in_excel(tmp_path):
+    excel.build(ROWS + [r("2026-01", "A", "Z", 5)], tmp_path / "s.xlsx")
+    sheet = load_workbook(tmp_path / "s.xlsx")["All fuels"]
+    assert [c.value for c in sheet["A"]] == ["Brand", "Y", "X", "Z"]
