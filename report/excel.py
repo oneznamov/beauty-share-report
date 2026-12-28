@@ -10,8 +10,8 @@ def build(rows, path):
     """Shares are live formulas, so edits on the data sheet flow through."""
     wb = Workbook()
     data = wb.active
-    data.title = "Дані"
-    data.append(["Місяць", "Канал", "Бренд", "Продажі, грн"])
+    data.title = "Data"
+    data.append(["Month", "Channel", "Brand", "Sales, UAH"])
     for r in rows:
         data.append([r["month"], r["channel"], r["brand"], r["value"]])
     data.auto_filter.ref = data.dimensions
@@ -20,18 +20,18 @@ def build(rows, path):
     months = sorted({r["month"] for r in rows})
     brands = list(dict.fromkeys(r["brand"] for r in rows))
     channels = list(dict.fromkeys(r["channel"] for r in rows))
-    for title, channel in [("Усі канали", None)] + [(c, c) for c in channels]:
+    for title, channel in [("All channels", None)] + [(c, c) for c in channels]:
         ws = wb.create_sheet(title)
-        ws.append(["Бренд", *months, "Зміна, в.п."])
-        extra = f',Дані!$B$2:$B${last},"{channel}"' if channel else ""
-        value = f"Дані!$D$2:$D${last}"
-        month = f"Дані!$A$2:$A${last}"
+        ws.append(["Brand", *months, "Change, pp"])
+        extra = f',Data!$B$2:$B${last},"{channel}"' if channel else ""
+        value = f"Data!$D$2:$D${last}"
+        month = f"Data!$A$2:$A${last}"
         end = get_column_letter(len(months) + 1)
         for i, brand in enumerate(brands, 2):
             cells = [brand]
             for m in range(len(months)):
                 c = get_column_letter(m + 2)
-                part = f"SUMIFS({value},{month},{c}$1,Дані!$C$2:$C${last},$A{i}{extra})"
+                part = f"SUMIFS({value},{month},{c}$1,Data!$C$2:$C${last},$A{i}{extra})"
                 total = f"SUMIFS({value},{month},{c}$1{extra})"
                 cells.append(f"=IFERROR({part}/{total},0)")
             ws.append(cells + [f"=({end}{i}-B{i})*100"])

@@ -4,8 +4,8 @@ import random
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parent.parent / "data" / "sales.csv"
-BRANDS = {"Лелітка": (30, 0.9), "Мавка": (24, -0.5), "Роса": (18, 0.2), "Verba": (16, -0.4), "Інші": (12, -0.2)}
-CHANNELS = {"Дрогері": 5.0, "Аптеки": 2.2, "Онлайн": 3.1}
+BRANDS = {"Lelia": (30, 0.9), "Mavka": (24, -0.5), "Rosa": (18, 0.2), "Verba": (16, -0.4), "Other": (12, -0.2)}
+CHANNELS = {"Drugstores": 5.0, "Pharmacies": 2.2, "Online": 3.1}
 
 
 def main():

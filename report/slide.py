@@ -26,9 +26,9 @@ def build(rows, brand, path):
     channels = list(dict.fromkeys(r["channel"] for r in rows))
 
     text(slide, 0.6, 0.4, 12, 0.7, headline(rows, brand), 28, True)
-    text(slide, 0.6, 1.1, 12, 0.4, f"Догляд за обличчям, {months[0]} – {months[-1]}, частка в грошах", 14)
+    text(slide, 0.6, 1.1, 12, 0.4, f"Face care, {months[0]} – {months[-1]}, value share", 14)
 
-    text(slide, 0.6, 1.75, 7, 0.4, "Частка брендів, усі канали", 16, True)
+    text(slide, 0.6, 1.75, 7, 0.4, "Brand share, all channels", 16, True)
     cd = CategoryChartData(number_format="0%")
     cd.categories = months
     for b in brands:
@@ -52,14 +52,14 @@ def build(rows, brand, path):
         s.format.line.color.rgb = ACCENT if s.name == brand else greys[others.index(s.name) % len(greys)]
         s.format.line.width = Pt(3.5 if s.name == brand else 1.75)
 
-    text(slide, 8.4, 1.75, 4.5, 0.4, f"{brand} за каналами", 16, True)
+    text(slide, 8.4, 1.75, 4.5, 0.4, f"{brand} by channel", 16, True)
     table = slide.shapes.add_table(len(channels) + 1, 3, Inches(8.4), Inches(2.3),
                                    Inches(4.3), Inches(0.5 * (len(channels) + 1))).table
-    lines = [["Канал", "Частка", "Зміна, в.п."]]
+    lines = [["Channel", "Share", "Change, pp"]]
     for c in channels:
         by_month = shares(rows, c)
-        lines.append([c, f"{100 * by_month[list(by_month)[-1]].get(brand, 0):.1f}%".replace(".", ","),
-                      f"{change_pp(by_month, brand):+.1f}".replace(".", ",")])
+        lines.append([c, f"{100 * by_month[list(by_month)[-1]].get(brand, 0):.1f}%",
+                      f"{change_pp(by_month, brand):+.1f}"])
     for i, line in enumerate(lines):
         for j, value in enumerate(line):
             cell = table.cell(i, j)
@@ -68,5 +68,5 @@ def build(rows, brand, path):
             cell.fill.solid()
             cell.fill.fore_color.rgb = DARK if i == 0 else RGBColor(0xF5, 0xF6, 0xF8)
             cell.text_frame.paragraphs[0].runs[0].font.color.rgb = RGBColor(255, 255, 255) if i == 0 else DARK
-    text(slide, 0.6, 6.9, 12, 0.35, "Синтетичні дані, вигадані бренди", 11)
+    text(slide, 0.6, 6.9, 12, 0.35, "Synthetic data, fictional brands", 11)
     prs.save(path)

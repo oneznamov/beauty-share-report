@@ -21,9 +21,9 @@ def test_shares_and_change():
 
 
 def test_headline_direction():
-    assert headline(ROWS, "X") == "X: частка 30,0%, зростання на 10,0 в.п. за період"
-    assert "падіння на 10,0 в.п." in headline(ROWS, "Y")
-    assert "без змін" in headline(ROWS[:2], "X")
+    assert headline(ROWS, "X") == "X: 30.0% share, up 10.0 pp over the period"
+    assert "down 10.0 pp" in headline(ROWS, "Y")
+    assert "no change" in headline(ROWS[:2], "X")
 
 
 @pytest.mark.parametrize("body", ["2026-01,A,X,1\n2026-01,A,X,2\n", "2026-01,A,X,-1\n", "2026-1,A,X,1\n",
@@ -45,9 +45,9 @@ def test_missing_column_is_named(tmp_path):
 def test_files_open(tmp_path):
     excel.build(ROWS, tmp_path / "s.xlsx")
     wb = load_workbook(tmp_path / "s.xlsx")
-    assert wb.sheetnames == ["Дані", "Усі канали", "A", "B"]
+    assert wb.sheetnames == ["Data", "All channels", "A", "B"]
     assert wb["A"]["B2"].value.startswith("=IFERROR(SUMIFS(")
     slide.build(ROWS, "X", tmp_path / "s.pptx")
     shapes = Presentation(tmp_path / "s.pptx").slides[0].shapes
     assert sum(s.has_chart for s in shapes) == 1
-    assert next(s for s in shapes if s.has_table).table.cell(1, 1).text == "50,0%"
+    assert next(s for s in shapes if s.has_table).table.cell(1, 1).text == "50.0%"

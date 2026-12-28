@@ -1,29 +1,29 @@
-# Частка ринку косметики: Excel і слайд з одного файлу
+# Cosmetics market share: Excel and a slide from one file
 
-Сектор: B2C, догляд за обличчям. Усі дані синтетичні, бренди вигадані.
+Sector: B2C, face care. All data is synthetic and the brands are fictional.
 
-Скрипт бере CSV з продажами за місяцями, каналами й брендами та створює два файли:
+The script takes a CSV of sales by month, channel and brand and creates two files:
 
-- `share.xlsx` – частки за каналами. Це формули `SUMIFS`, тож після зміни даних Excel перерахує їх сам.
-- `one-pager.pptx` – слайд для керівника: висновок у заголовку, графік і таблиця за каналами. Графік можна редагувати в PowerPoint.
+- `share.xlsx` – shares by channel. These are `SUMIFS` formulas, so Excel recalculates them when the data changes.
+- `one-pager.pptx` – a slide for managers: the conclusion in the title, a chart and a table by channel. The chart can be edited in PowerPoint.
 
-Готові приклади лежать у `examples/`.
+Ready-made examples are in `examples/`.
 
-## Запуск
+## Running it
 
 ```bash
 pip install -r requirements.txt
-python -m report --brand "Мавка" --out result
+python -m report --brand "Mavka" --out result
 python -m pytest
 ```
 
-Свій файл передайте через `--input`. Потрібні колонки: `month` (РРРР-ММ), `channel`, `brand`, `value`. Дублікати й від'ємні продажі зупиняють розрахунок з номером рядка.
+Pass your own file with `--input`. Required columns: `month` (YYYY-MM), `channel`, `brand`, `value`. Duplicates and negative sales stop the calculation and name the row.
 
-Зміна частки рахується між першим і останнім місяцем у файлі, у відсоткових пунктах.
+The change in share is measured between the first and last month in the file, in percentage points.
 
-## Чому зроблено саме так
+## Design decisions
 
-- **Розрахунки відокремлені від оформлення.** `metrics.py` не знає про Excel і PowerPoint, тому його легко тестувати.
-- **В Excel формули, а не готові числа.** Аналітик бачить, звідки взялася частка, і може перевірити її сам.
-- **Заголовок слайда формується з даних.** Він не розійдеться з графіком після оновлення.
-- **Помилка у файлі зупиняє звіт.** Краще не отримати слайд, ніж показати керівнику неправильну частку.
+- **Calculations are separate from layout.** `metrics.py` knows nothing about Excel or PowerPoint, which makes it easy to test.
+- **Excel contains formulas, not finished numbers.** An analyst can see where a share comes from and check it.
+- **The slide title is built from the data.** It cannot drift from the chart after an update.
+- **An error in the file stops the report.** No slide is better than a slide with the wrong share.

@@ -54,7 +54,7 @@ def headline(rows, brand):
     share = 100 * by_month[list(by_month)[-1]].get(brand, 0)
     delta = round(change_pp(by_month, brand), 1)
     if delta == 0:
-        move = "без змін"
+        move = "no change"
     else:
-        move = f"{'зростання' if delta > 0 else 'падіння'} на {abs(delta):.1f} в.п."
-    return f"{brand}: частка {share:.1f}%, {move} за період".replace(".", ",").replace("в,п,", "в.п.")
+        move = f"{'up' if delta > 0 else 'down'} {abs(delta):.1f} pp"
+    return f"{brand}: {share:.1f}% share, {move} over the period"
