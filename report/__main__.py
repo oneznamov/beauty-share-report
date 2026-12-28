@@ -1,0 +1,20 @@
+import argparse
+from pathlib import Path
+
+from . import excel, slide
+from .generate import DATA
+from .metrics import headline, read_sales
+
+parser = argparse.ArgumentParser(description="Звіт про частку ринку: Excel і слайд")
+parser.add_argument("--input", type=Path, default=DATA)
+parser.add_argument("--brand", default="Лелітка")
+parser.add_argument("--out", type=Path, default=Path("examples"))
+args = parser.parse_args()
+
+rows = read_sales(args.input)
+if args.brand not in {r["brand"] for r in rows}:
+    parser.error(f"Бренду «{args.brand}» немає у файлі")
+args.out.mkdir(parents=True, exist_ok=True)
+excel.build(rows, args.out / "share.xlsx")
+slide.build(rows, args.brand, args.out / "one-pager.pptx")
+print(headline(rows, args.brand))
