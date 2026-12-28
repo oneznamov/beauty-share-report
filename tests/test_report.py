@@ -26,11 +26,19 @@ def test_headline_direction():
     assert "без змін" in headline(ROWS[:2], "X")
 
 
-@pytest.mark.parametrize("body", ["2026-01,A,X,1\n2026-01,A,X,2\n", "2026-01,A,X,-1\n", ""])
+@pytest.mark.parametrize("body", ["2026-01,A,X,1\n2026-01,A,X,2\n", "2026-01,A,X,-1\n", "2026-1,A,X,1\n",
+                                  "2026-01,A,X,abc\n", "2026-01,A,X,nan\n", ""])
 def test_bad_input_is_refused(tmp_path, body):
     path = tmp_path / "s.csv"
     path.write_text("month,channel,brand,value\n" + body, encoding="utf-8")
     with pytest.raises(ValueError):
+        read_sales(path)
+
+
+def test_missing_column_is_named(tmp_path):
+    path = tmp_path / "s.csv"
+    path.write_text("month,brand,value\n2026-01,X,1\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="channel"):
         read_sales(path)
 
 

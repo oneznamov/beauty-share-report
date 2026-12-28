@@ -11,7 +11,10 @@ parser.add_argument("--brand", default="Лелітка")
 parser.add_argument("--out", type=Path, default=Path("examples"))
 args = parser.parse_args()
 
-rows = read_sales(args.input)
+try:
+    rows = read_sales(args.input)
+except (OSError, ValueError) as error:
+    parser.error(str(error))
 if args.brand not in {r["brand"] for r in rows}:
     parser.error(f"Бренду «{args.brand}» немає у файлі")
 args.out.mkdir(parents=True, exist_ok=True)

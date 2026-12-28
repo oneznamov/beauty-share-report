@@ -1,19 +1,29 @@
 """Market share calculations. Shares are fractions, changes are percentage points."""
 import csv
+import re
 from collections import defaultdict
 
 
 def read_sales(path):
     rows, seen = [], set()
     with open(path, newline="", encoding="utf-8-sig") as f:
-        for n, r in enumerate(csv.DictReader(f), 2):
+        reader = csv.DictReader(f)
+        missing = {"month", "channel", "brand", "value"} - set(reader.fieldnames or [])
+        if missing:
+            raise ValueError(f"Missing columns: {', '.join(sorted(missing))}")
+        for n, r in enumerate(reader, 2):
             key = (r["month"], r["channel"], r["brand"])
             if key in seen:
                 raise ValueError(f"Row {n}: duplicate {key}")
             seen.add(key)
-            value = float(r["value"])
-            if value < 0:
-                raise ValueError(f"Row {n}: negative value")
+            if not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", r["month"]):
+                raise ValueError(f"Row {n}: month must be YYYY-MM, got {r['month']!r}")
+            try:
+                value = float(r["value"])
+            except ValueError:
+                raise ValueError(f"Row {n}: value is not a number: {r['value']!r}") from None
+            if not 0 <= value < float("inf"):
+                raise ValueError(f"Row {n}: value must be zero or more")
             rows.append({**r, "value": value})
     if not rows:
         raise ValueError("No sales rows")
